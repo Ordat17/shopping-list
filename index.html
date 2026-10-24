@@ -3,8 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <title>רשימת קניות</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; }
+    input[type="text"] { flex: 1; padding: 8px; font-size: 16px; }
+    button { padding: 8px 14px; font-size: 16px; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    li span { flex: 1; }
+    li.bought span { text-decoration: line-through; color: #888; }
+  </style>
 </head>
 <body>
   <h1>רשימת קניות</h1>
+
+  <form id="item-form">
+    <input type="text" id="item-input" placeholder="מה צריך לקנות?" required>
+    <button type="submit">הוסף</button>
+  </form>
+
+  <button id="clear-bought" type="button">נקה פריטים שנקנו</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    const STORAGE_KEY = "shoppingList";
+    const form = document.getElementById("item-form");
+    const input = document.getElementById("item-input");
+    const list = document.getElementById("list");
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      list.innerHTML = "";
+      items.forEach((item, index) => {
+        const li = document.createElement("li");
+        if (item.bought) li.classList.add("bought");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = item.bought;
+        checkbox.addEventListener("change", () => {
+          items[index].bought = checkbox.checked;
+          save();
+          render();
+        });
+
+        const text = document.createElement("span");
+        text.textContent = item.name;
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "מחק";
+        delBtn.addEventListener("click", () => {
+          items.splice(index, 1);
+          save();
+          render();
+        });
+
+        li.append(checkbox, text, delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name) return;
+      items.push({ name, bought: false });
+      input.value = "";
+      save();
+      render();
+    });
+
+    document.getElementById("clear-bought").addEventListener("click", () => {
+      items = items.filter((item) => !item.bought);
+      save();
+      render();
+    });
+
+    render();
+  </script>
 </body>
 </html>
