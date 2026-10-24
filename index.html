@@ -78,15 +78,6 @@
       grid-column: 1 / -1;
     }
 
-    #clear-bought {
-      display: block;
-      margin: 16px 0 0 auto;
-      background: #f1f5f9;
-      color: #334155;
-    }
-
-    #clear-bought:hover { background: #e2e8f0; }
-
     #refresh-list {
       display: block;
       margin: 10px 0 0 auto;
@@ -172,7 +163,6 @@
       <button type="submit">הוסף</button>
     </form>
 
-    <button id="clear-bought" type="button">נקה פריטים שנקנו</button>
     <button id="refresh-list" type="button">רענן רשימה</button>
 
     <ul id="list"></ul>
@@ -239,12 +229,20 @@
           checkbox.type = "checkbox";
           checkbox.checked = item.bought;
           checkbox.addEventListener("change", async () => {
+            const bought = checkbox.checked;
             const { error } = await supabase
               .from("items")
-              .update({ bought: checkbox.checked })
+              .update({ bought })
               .eq("id", item.id);
-            if (error) console.error(error);
-            await load();
+
+            if (error) {
+              console.error(error);
+              checkbox.checked = item.bought;
+              return;
+            }
+
+            item.bought = bought;
+            li.classList.toggle("bought", bought);
           });
 
           const text = document.createElement("span");
@@ -257,8 +255,13 @@
               .from("items")
               .delete()
               .eq("id", item.id);
-            if (error) console.error(error);
-            await load();
+            if (error) {
+              console.error(error);
+              return;
+            }
+
+            items = items.filter((currentItem) => currentItem.id !== item.id);
+            render();
           });
 
           li.append(checkbox, text, delBtn);
@@ -291,15 +294,6 @@
     });
 
     document.getElementById("refresh-list").addEventListener("click", load);
-
-    document.getElementById("clear-bought").addEventListener("click", async () => {
-      const { error } = await supabase
-        .from("items")
-        .delete()
-        .eq("bought", true);
-      if (error) console.error(error);
-      await load();
-    });
 
     load();
   </script>
