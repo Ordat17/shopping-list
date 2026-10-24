@@ -139,16 +139,31 @@
     <ul id="list"></ul>
   </div>
 
-  <script>
-    const STORAGE_KEY = "shoppingList";
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://rlkpbgrqnfhhbdkeqtpm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Ij1G7ENB7bpnDD2EMeWixw_oXfPzFJr";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const form = document.getElementById("item-form");
     const input = document.getElementById("item-input");
     const list = document.getElementById("list");
 
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let items = [];
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    async function load() {
+      const { data, error } = await supabase
+        .from("items")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (error) {
+        console.error(error);
+        return;
+      }
+      items = data;
+      render();
     }
 
     function render() {
@@ -162,17 +177,20 @@
         return;
       }
 
-      items.forEach((item, index) => {
+      items.forEach((item) => {
         const li = document.createElement("li");
         if (item.bought) li.classList.add("bought");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = item.bought;
-        checkbox.addEventListener("change", () => {
-          items[index].bought = checkbox.checked;
-          save();
-          render();
+        checkbox.addEventListener("change", async () => {
+          const { error } = await supabase
+            .from("items")
+            .update({ bought: checkbox.checked })
+            .eq("id", item.id);
+          if (error) console.error(error);
+          await load();
         });
 
         const text = document.createElement("span");
@@ -180,10 +198,13 @@
 
         const delBtn = document.createElement("button");
         delBtn.textContent = "מחק";
-        delBtn.addEventListener("click", () => {
-          items.splice(index, 1);
-          save();
-          render();
+        delBtn.addEventListener("click", async () => {
+          const { error } = await supabase
+            .from("items")
+            .delete()
+            .eq("id", item.id);
+          if (error) console.error(error);
+          await load();
         });
 
         li.append(checkbox, text, delBtn);
@@ -191,23 +212,31 @@
       });
     }
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = input.value.trim();
       if (!name) return;
-      items.push({ name, bought: false });
+      const { error } = await supabase
+        .from("items")
+        .insert({ name, bought: false });
+      if (error) {
+        console.error(error);
+        return;
+      }
       input.value = "";
-      save();
-      render();
+      await load();
     });
 
-    document.getElementById("clear-bought").addEventListener("click", () => {
-      items = items.filter((item) => !item.bought);
-      save();
-      render();
+    document.getElementById("clear-bought").addEventListener("click", async () => {
+      const { error } = await supabase
+        .from("items")
+        .delete()
+        .eq("bought", true);
+      if (error) console.error(error);
+      await load();
     });
 
-    render();
+    load();
   </script>
 </body>
 </html>
