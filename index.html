@@ -33,12 +33,14 @@
     }
 
     form {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
       gap: 8px;
     }
 
-    input[type="text"] {
-      flex: 1;
+    input[type="text"],
+    input[type="number"] {
+      min-width: 0;
       padding: 10px 12px;
       font-size: 16px;
       border: 1px solid #cbd5e1;
@@ -46,7 +48,8 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="number"]:focus {
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
@@ -66,6 +69,11 @@
     }
 
     form button:hover { background: #1d4ed8; }
+
+    #added-by-input,
+    form button {
+      grid-column: 1 / -1;
+    }
 
     #clear-bought {
       display: block;
@@ -130,7 +138,9 @@
     <h1>רשימת קניות</h1>
 
     <form id="item-form">
-      <input type="text" id="item-input" placeholder="מה צריך לקנות?" required>
+      <input type="text" id="item-input" placeholder="שם המוצר" required>
+      <input type="number" id="quantity-input" min="0.01" step="any" value="1" placeholder="כמות" required>
+      <input type="text" id="added-by-input" placeholder="מי הוסיף?" required>
       <button type="submit">הוסף</button>
     </form>
 
@@ -149,6 +159,8 @@
 
     const form = document.getElementById("item-form");
     const input = document.getElementById("item-input");
+    const quantityInput = document.getElementById("quantity-input");
+    const addedByInput = document.getElementById("added-by-input");
     const list = document.getElementById("list");
 
     let items = [];
@@ -194,7 +206,7 @@
         });
 
         const text = document.createElement("span");
-        text.textContent = item.name;
+        text.textContent = `${item.name} — כמות: ${item.quantity} — נוסף על ידי: ${item.added_by || "לא צוין"}`;
 
         const delBtn = document.createElement("button");
         delBtn.textContent = "מחק";
@@ -215,15 +227,21 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = input.value.trim();
-      if (!name) return;
+      const addedBy = addedByInput.value.trim();
+      const quantity = Number(quantityInput.value);
+      if (!name || !addedBy || !Number.isFinite(quantity) || quantity <= 0) return;
+
       const { error } = await supabase
         .from("items")
-        .insert({ name, bought: false });
+        .insert({ name, bought: false, quantity, added_by: addedBy });
       if (error) {
         console.error(error);
         return;
       }
+
       input.value = "";
+      quantityInput.value = "1";
+      addedByInput.value = "";
       await load();
     });
 

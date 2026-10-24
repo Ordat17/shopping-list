@@ -1,13 +1,27 @@
-create table items (
-  id bigint generated always as identity primary key,
-  name text not null,
-  bought boolean not null default false,
-  created_at timestamptz not null default now()
-);
+-- מוסיף עמודות חסרות לטבלה הקיימת בלי למחוק נתונים.
+-- נעצר אם public.items חסרה או אינה טבלה.
+DO $$
+DECLARE
+  relation_kind text;
+BEGIN
+  SELECT c.relkind::text
+  INTO relation_kind
+  FROM pg_class AS c
+  JOIN pg_namespace AS n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relname = 'items';
 
-alter table items enable row level security;
+  IF relation_kind IS NULL THEN
+    RAISE EXCEPTION 'Table public.items was not found.';
+  END IF;
 
-create policy "public read" on items for select using (true);
-create policy "public insert" on items for insert with check (true);
-create policy "public update" on items for update using (true);
-create policy "public delete" on items for delete using (true);
+  IF relation_kind NOT IN ('r', 'p') THEN
+    RAISE EXCEPTION 'public.items is not a table; migration stopped.';
+  END IF;
+
+  ALTER TABLE public.items
+    ADD COLUMN IF NOT EXISTS bought boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS quantity numeric NOT NULL DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS added_by text NOT NULL DEFAULT '';
+END
+$$;
