@@ -39,17 +39,20 @@
     }
 
     input[type="text"],
-    input[type="number"] {
+    input[type="number"],
+    select {
       min-width: 0;
       padding: 10px 12px;
       font-size: 16px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       outline: none;
+      background: #fff;
     }
 
     input[type="text"]:focus,
-    input[type="number"]:focus {
+    input[type="number"]:focus,
+    select:focus {
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
@@ -84,6 +87,15 @@
 
     #clear-bought:hover { background: #e2e8f0; }
 
+    #refresh-list {
+      display: block;
+      margin: 10px 0 0 auto;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    #refresh-list:hover { background: #bfdbfe; }
+
     ul {
       list-style: none;
       padding: 0;
@@ -99,6 +111,15 @@
     }
 
     li:last-child { border-bottom: none; }
+
+    li.category-heading {
+      margin-top: 18px;
+      padding: 10px 4px 6px;
+      border-bottom: 2px solid #cbd5e1;
+      color: #1d4ed8;
+      font-size: 18px;
+      font-weight: bold;
+    }
 
     li input[type="checkbox"] {
       width: 18px;
@@ -141,10 +162,18 @@
       <input type="text" id="item-input" placeholder="שם המוצר" required>
       <input type="number" id="quantity-input" min="0.01" step="any" value="1" placeholder="כמות" required>
       <input type="text" id="added-by-input" placeholder="מי הוסיף?" required>
+      <select id="category-input" required>
+        <option value="" selected disabled>בחר קטגוריה</option>
+        <option value="פירות וירקות">פירות וירקות</option>
+        <option value="פחמימות">פחמימות</option>
+        <option value="כלי ניקוי ורחצה">כלי ניקוי ורחצה</option>
+        <option value="אחר">אחר</option>
+      </select>
       <button type="submit">הוסף</button>
     </form>
 
     <button id="clear-bought" type="button">נקה פריטים שנקנו</button>
+    <button id="refresh-list" type="button">רענן רשימה</button>
 
     <ul id="list"></ul>
   </div>
@@ -161,7 +190,9 @@
     const input = document.getElementById("item-input");
     const quantityInput = document.getElementById("quantity-input");
     const addedByInput = document.getElementById("added-by-input");
+    const categoryInput = document.getElementById("category-input");
     const list = document.getElementById("list");
+    const categories = ["פירות וירקות", "פחמימות", "כלי ניקוי ורחצה", "אחר"];
 
     let items = [];
 
@@ -189,38 +220,50 @@
         return;
       }
 
-      items.forEach((item) => {
-        const li = document.createElement("li");
-        if (item.bought) li.classList.add("bought");
+      categories.forEach((category) => {
+        const categoryItems = items.filter((item) =>
+          (categories.includes(item.category) ? item.category : "אחר") === category
+        );
+        if (categoryItems.length === 0) return;
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = item.bought;
-        checkbox.addEventListener("change", async () => {
-          const { error } = await supabase
-            .from("items")
-            .update({ bought: checkbox.checked })
-            .eq("id", item.id);
-          if (error) console.error(error);
-          await load();
+        const heading = document.createElement("li");
+        heading.className = "category-heading";
+        heading.textContent = category;
+        list.appendChild(heading);
+
+        categoryItems.forEach((item) => {
+          const li = document.createElement("li");
+          if (item.bought) li.classList.add("bought");
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.bought;
+          checkbox.addEventListener("change", async () => {
+            const { error } = await supabase
+              .from("items")
+              .update({ bought: checkbox.checked })
+              .eq("id", item.id);
+            if (error) console.error(error);
+            await load();
+          });
+
+          const text = document.createElement("span");
+          text.textContent = `${item.name} — כמות: ${item.quantity} — נוסף על ידי: ${item.added_by || "לא צוין"}`;
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "מחק";
+          delBtn.addEventListener("click", async () => {
+            const { error } = await supabase
+              .from("items")
+              .delete()
+              .eq("id", item.id);
+            if (error) console.error(error);
+            await load();
+          });
+
+          li.append(checkbox, text, delBtn);
+          list.appendChild(li);
         });
-
-        const text = document.createElement("span");
-        text.textContent = `${item.name} — כמות: ${item.quantity} — נוסף על ידי: ${item.added_by || "לא צוין"}`;
-
-        const delBtn = document.createElement("button");
-        delBtn.textContent = "מחק";
-        delBtn.addEventListener("click", async () => {
-          const { error } = await supabase
-            .from("items")
-            .delete()
-            .eq("id", item.id);
-          if (error) console.error(error);
-          await load();
-        });
-
-        li.append(checkbox, text, delBtn);
-        list.appendChild(li);
       });
     }
 
@@ -228,12 +271,13 @@
       e.preventDefault();
       const name = input.value.trim();
       const addedBy = addedByInput.value.trim();
+      const category = categoryInput.value;
       const quantity = Number(quantityInput.value);
-      if (!name || !addedBy || !Number.isFinite(quantity) || quantity <= 0) return;
+      if (!name || !addedBy || !category || !Number.isFinite(quantity) || quantity <= 0) return;
 
       const { error } = await supabase
         .from("items")
-        .insert({ name, bought: false, quantity, added_by: addedBy });
+        .insert({ name, bought: false, quantity, added_by: addedBy, category });
       if (error) {
         console.error(error);
         return;
@@ -242,8 +286,11 @@
       input.value = "";
       quantityInput.value = "1";
       addedByInput.value = "";
+      categoryInput.value = "";
       await load();
     });
+
+    document.getElementById("refresh-list").addEventListener("click", load);
 
     document.getElementById("clear-bought").addEventListener("click", async () => {
       const { error } = await supabase
