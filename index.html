@@ -121,6 +121,7 @@
       text-align: center;
       color: #9ca3af;
       margin-top: 24px;
+      list-style: none;
     }
   </style>
 </head>
@@ -154,11 +155,10 @@
       list.innerHTML = "";
 
       if (items.length === 0) {
-        const empty = document.createElement("div");
+        const empty = document.createElement("li");
         empty.className = "empty";
         empty.textContent = "הרשימה ריקה";
-        list.replaceWith(empty);
-        empty.id = "list";
+        list.appendChild(empty);
         return;
       }
 
