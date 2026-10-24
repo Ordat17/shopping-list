@@ -78,14 +78,25 @@
       grid-column: 1 / -1;
     }
 
-    #refresh-list {
+    #refresh-list,
+    #delete-selected {
       display: block;
       margin: 10px 0 0 auto;
+    }
+
+    #refresh-list {
       background: #dbeafe;
       color: #1e40af;
     }
 
     #refresh-list:hover { background: #bfdbfe; }
+
+    #delete-selected {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    #delete-selected:hover { background: #fecaca; }
 
     ul {
       list-style: none;
@@ -164,6 +175,7 @@
     </form>
 
     <button id="refresh-list" type="button">רענן רשימה</button>
+    <button id="delete-selected" type="button">מחק מסומנים</button>
 
     <ul id="list"></ul>
   </div>
@@ -294,6 +306,24 @@
     });
 
     document.getElementById("refresh-list").addEventListener("click", load);
+
+    document.getElementById("delete-selected").addEventListener("click", async () => {
+      const selectedIds = items.filter((item) => item.bought).map((item) => item.id);
+      if (selectedIds.length === 0) return;
+
+      const { error } = await supabase
+        .from("items")
+        .delete()
+        .in("id", selectedIds);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      items = items.filter((item) => !selectedIds.includes(item.id));
+      render();
+    });
 
     load();
   </script>
