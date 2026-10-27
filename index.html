@@ -32,6 +32,34 @@
       color: #2563eb;
     }
 
+    [hidden] { display: none !important; }
+
+    .auth-panel {
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .auth-panel h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+
+    #auth-status {
+      min-height: 1.5em;
+      margin: 10px 0 0;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    #sign-out {
+      display: block;
+      margin: 0 0 16px auto;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
     form {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 110px;
@@ -40,6 +68,8 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="email"],
+    input[type="password"],
     select {
       min-width: 0;
       padding: 10px 12px;
@@ -52,6 +82,8 @@
 
     input[type="text"]:focus,
     input[type="number"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
     select:focus {
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -160,26 +192,37 @@
   <div class="container">
     <h1>רשימת קניות</h1>
 
-    <form id="item-form">
-      <input type="text" id="item-input" placeholder="שם המוצר" required>
-      <input type="number" id="quantity-input" min="0.01" step="any" value="1" placeholder="כמות" required>
-      <input type="text" id="added-by-input" placeholder="מי הוסיף?" required>
-      <select id="category-input" required>
-        <option value="" selected disabled>בחר קטגוריה</option>
-        <option value="פירות וירקות">פירות וירקות</option>
-        <option value="פחמימות">פחמימות</option>
-        <option value="כלי ניקוי ורחצה">כלי ניקוי ורחצה</option>
-        <option value="חלבי">חלבי</option>
-        <option value="אחר">אחר</option>
+    <section id="auth-panel" class="auth-panel">
+      <h2>התחברות לרשימה</h2>
+      <form id="auth-form">
+        <input type="email" id="email-input" placeholder="כתובת אימייל" autocomplete="email" required>
+        <input type="password" id="password-input" placeholder="סיסמה (לפחות 6 תווים)" autocomplete="current-password" minlength="6" required>
+        <button type="submit">התחברות</button>
+      </form>
+      <p id="auth-status" aria-live="polite"></p>
+    </section>
 
-      </select>
-      <button type="submit">הוסף</button>
-    </form>
+    <div id="shopping-app" hidden>
+      <button id="sign-out" type="button">התנתקות</button>
+      <form id="item-form">
+        <input type="text" id="item-input" placeholder="שם המוצר" required>
+        <input type="number" id="quantity-input" min="0.01" step="any" value="1" placeholder="כמות" required>
+        <input type="text" id="added-by-input" placeholder="מי הוסיף?" required>
+        <select id="category-input" required>
+          <option value="" selected disabled>בחר קטגוריה</option>
+          <option value="פירות וירקות">פירות וירקות</option>
+          <option value="פחמימות">פחמימות</option>
+          <option value="כלי ניקוי ורחצה">כלי ניקוי ורחצה</option>
+          <option value="אחר">אחר</option>
+        </select>
+        <button type="submit">הוסף</button>
+      </form>
 
-    <button id="refresh-list" type="button">רענן רשימה</button>
-    <button id="delete-selected" type="button">מחק מסומנים</button>
+      <button id="refresh-list" type="button">רענן רשימה</button>
+      <button id="delete-selected" type="button">מחק מסומנים</button>
 
-    <ul id="list"></ul>
+      <ul id="list"></ul>
+    </div>
   </div>
 
   <script type="module">
@@ -190,17 +233,70 @@
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const authPanel = document.getElementById("auth-panel");
+    const authForm = document.getElementById("auth-form");
+    const emailInput = document.getElementById("email-input");
+    const passwordInput = document.getElementById("password-input");
+    const authStatus = document.getElementById("auth-status");
+    const shoppingApp = document.getElementById("shopping-app");
     const form = document.getElementById("item-form");
     const input = document.getElementById("item-input");
     const quantityInput = document.getElementById("quantity-input");
     const addedByInput = document.getElementById("added-by-input");
     const categoryInput = document.getElementById("category-input");
     const list = document.getElementById("list");
-    const categories = ["חלבי","פירות וירקות", "פחמימות", "כלי ניקוי ורחצה", "אחר"];
+    const categories = ["פירות וירקות", "פחמימות", "כלי ניקוי ורחצה", "אחר"];
 
     let items = [];
+    let currentUser = null;
+
+    function updateAuthUI(session) {
+      currentUser = session?.user ?? null;
+      const signedIn = Boolean(currentUser);
+      authPanel.hidden = signedIn;
+      shoppingApp.hidden = !signedIn;
+
+      if (signedIn) {
+        addedByInput.value = currentUser.email ?? "משתמש מחובר";
+        authStatus.textContent = "";
+        load();
+      } else {
+        items = [];
+        addedByInput.value = "";
+        render();
+      }
+    }
+
+    authForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      authStatus.textContent = "מתחבר...";
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+
+      if (error) {
+        authStatus.textContent = `ההתחברות נכשלה: ${error.message}`;
+        return;
+      }
+
+      passwordInput.value = "";
+      authStatus.textContent = "ההתחברות הצליחה.";
+    });
+
+    document.getElementById("sign-out").addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) console.error(error);
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session);
+    });
 
     async function load() {
+      if (!currentUser) return;
+
       const { data, error } = await supabase
         .from("items")
         .select("*")
@@ -287,14 +383,13 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = input.value.trim();
-      const addedBy = addedByInput.value.trim();
       const category = categoryInput.value;
       const quantity = Number(quantityInput.value);
-      if (!name || !addedBy || !category || !Number.isFinite(quantity) || quantity <= 0) return;
+      if (!currentUser || !name || !category || !Number.isFinite(quantity) || quantity <= 0) return;
 
       const { error } = await supabase
         .from("items")
-        .insert({ name, bought: false, quantity, added_by: addedBy, category });
+        .insert({ name, bought: false, quantity, added_by: currentUser.email ?? "משתמש מחובר", category });
       if (error) {
         console.error(error);
         return;
@@ -302,7 +397,7 @@
 
       input.value = "";
       quantityInput.value = "1";
-      addedByInput.value = "";
+      addedByInput.value = currentUser.email ?? "משתמש מחובר";
       categoryInput.value = "";
       await load();
     });
@@ -326,8 +421,6 @@
       items = items.filter((item) => !selectedIds.includes(item.id));
       render();
     });
-
-    load();
   </script>
 </body>
 </html>
