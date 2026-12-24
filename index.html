@@ -118,6 +118,17 @@
             line-height: 1.4;
         }
 
+        .info-box {
+            background: #fff8e1;
+            color: #6d4c00;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
         .hidden {
             display: none !important;
         }
@@ -129,18 +140,24 @@
         }
 
         input[type="text"],
-        input[type="password"] {
+        input[type="password"],
+        input[type="search"],
+        select {
             width: 100%;
             padding: 11px 12px;
             border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 1rem;
+            font-family: inherit;
             outline: none;
             background: #ffffff;
+            color: var(--text-color);
         }
 
         input[type="text"]:focus,
-        input[type="password"]:focus {
+        input[type="password"]:focus,
+        input[type="search"]:focus,
+        select:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 2px var(--accent-soft);
         }
@@ -287,15 +304,147 @@
             min-width: 0;
         }
 
+        .category-row {
+            margin-bottom: 10px;
+        }
+
+        .search-section {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #eeeeee;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            inset-inline-start: 11px;
+            color: var(--muted-color);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding-inline-start: 34px !important;
+            padding-inline-end: 34px !important;
+            padding-top: 9px !important;
+            padding-bottom: 9px !important;
+            font-size: 0.94rem !important;
+            background: #fafafa !important;
+        }
+
+        .search-input:focus {
+            background: #ffffff !important;
+        }
+
+        .search-input::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            inset-inline-end: 7px;
+            background: #e0e0e0;
+            color: #444444;
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            padding: 0;
+            font-size: 0.78rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear-btn:hover {
+            background: #bdbdbd;
+            color: #111111;
+        }
+
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .filter-chip {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #f3f4f3;
+            color: #444444;
+            border: 1px solid #e0e0e0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .filter-chip:hover {
+            background: #e8ece8;
+        }
+
+        .filter-chip.active {
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border-color: var(--accent);
+        }
+
         .toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 14px 0 8px;
+            margin: 12px 0 8px;
             padding-top: 10px;
             border-top: 1px solid #eeeeee;
             font-size: 0.82rem;
             color: var(--muted-color);
+        }
+
+        .category-group {
+            margin-bottom: 12px;
+            border: 1px solid #eceeed;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .category-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            background: var(--accent-soft);
+            border-bottom: 1px solid var(--accent-border);
+            color: var(--accent-hover);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-count {
+            background: #ffffff;
+            color: var(--accent-hover);
+            border: 1px solid var(--accent-border);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
         }
 
         .item-list {
@@ -307,7 +456,7 @@
         .item-row {
             display: flex;
             align-items: center;
-            padding: 10px 6px;
+            padding: 10px 8px;
             border-bottom: 1px solid #eeeeee;
             gap: 10px;
         }
@@ -344,11 +493,34 @@
             font-size: 0.98rem;
         }
 
+        .item-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+        }
+
         .item-meta {
-            display: block;
+            display: inline-block;
             font-size: 0.82rem;
             color: var(--muted-color);
-            margin-top: 2px;
+        }
+
+        .item-category-select {
+            width: auto;
+            max-width: 100%;
+            padding: 2px 6px;
+            font-size: 0.76rem;
+            color: var(--muted-color);
+            background: #f7f8f7;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .item-category-select:focus {
+            color: var(--text-color);
         }
 
         .delete-btn {
@@ -370,6 +542,19 @@
             padding: 20px 10px 8px;
             font-size: 0.92rem;
         }
+
+        .empty-action-btn {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border: 1px solid var(--accent-border);
+            font-size: 0.82rem;
+        }
+
+        .empty-action-btn:hover {
+            background: var(--accent-border);
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -385,6 +570,7 @@
     </div>
 
     <div id="errorBox" class="error-box hidden" role="alert"></div>
+    <div id="infoBox" class="info-box hidden" role="status"></div>
 
     <!-- מסך כניסה עם קוד סודי -->
     <div id="authSection" class="card theme-main">
@@ -421,15 +607,38 @@
                 <input type="text" id="itemName" class="name-input" placeholder="שם המוצר..." autocomplete="off">
                 <input type="text" id="itemQty" class="qty-input" placeholder="כמות..." autocomplete="off">
             </div>
+            <div id="categoryRow" class="category-row">
+                <select id="itemCategory" aria-label="קטגוריה">
+                    <option value="פירות וירקות">🥬 פירות וירקות</option>
+                    <option value="חלבי">🥛 חלבי</option>
+                    <option value="בשר ודגים">🥩 בשר ודגים</option>
+                    <option value="פחמימות">🍞 פחמימות</option>
+                    <option value="מזווה ויבשים">🥫 מזווה ויבשים</option>
+                    <option value="קפואים">🧊 קפואים</option>
+                    <option value="משקאות">🥤 משקאות</option>
+                    <option value="חטיפים ומתוקים">🍪 חטיפים ומתוקים</option>
+                    <option value="כלי ניקוי ורחצה">🧼 כלי ניקוי ורחצה</option>
+                    <option value="אחר" selected>📦 אחר</option>
+                </select>
+            </div>
             <button id="addBtn" type="submit" class="primary-btn">הוסף לרשימת קניות</button>
         </form>
+
+        <div id="mainTools" class="search-section">
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="search" id="searchInput" class="search-input" placeholder="חיפוש מוצר או קטגוריה..." autocomplete="off" aria-label="חיפוש ברשימת קניות">
+                <button id="clearSearchBtn" type="button" class="search-clear-btn hidden" aria-label="נקה חיפוש">✕</button>
+            </div>
+            <div id="categoryFilters" class="category-filters" role="group" aria-label="סינון לפי קטגוריה"></div>
+        </div>
 
         <div class="toolbar">
             <span id="listSummary"></span>
             <button id="refreshBtn" type="button" class="ghost-btn">רענן</button>
         </div>
 
-        <ul id="itemList" class="item-list"></ul>
+        <div id="itemList"></div>
         <div id="emptyState" class="empty-state hidden"></div>
     </div>
 </div>
@@ -441,6 +650,22 @@
     const SUPABASE_ANON_KEY = "sb_publishable_Ij1G7ENB7bpnDD2EMeWixw_oXfPzFJr";
 
     const LIST_TYPES = ['main', 'dont_buy', 'grandma'];
+    const CATEGORIES = [
+        { value: 'פירות וירקות', icon: '🥬' },
+        { value: 'חלבי', icon: '🥛' },
+        { value: 'בשר ודגים', icon: '🥩' },
+        { value: 'פחמימות', icon: '🍞' },
+        { value: 'מזווה ויבשים', icon: '🥫' },
+        { value: 'קפואים', icon: '🧊' },
+        { value: 'משקאות', icon: '🥤' },
+        { value: 'חטיפים ומתוקים', icon: '🍪' },
+        { value: 'כלי ניקוי ורחצה', icon: '🧼' },
+        { value: 'אחר', icon: '📦' }
+    ];
+    const CATEGORY_VALUES = CATEGORIES.map(c => c.value);
+    const DEFAULT_CATEGORY = 'אחר';
+    const LOCAL_CATEGORIES_KEY = 'shopping_item_categories_v1';
+
     const LIST_META = {
         main: {
             placeholder: 'שם המוצר...',
@@ -468,10 +693,15 @@
     let channel = null;
     let pollTimer = null;
     let isLoading = false;
+    let searchQuery = '';
+    let activeCategoryFilter = 'all';
+    let supportsDbCategory = true;
+    let localCategoryMap = loadLocalCategoryMap();
 
     const statusBadge = document.getElementById('statusBadge');
     const logoutBtn = document.getElementById('logoutBtn');
     const errorBox = document.getElementById('errorBox');
+    const infoBox = document.getElementById('infoBox');
     const authSection = document.getElementById('authSection');
     const authForm = document.getElementById('authForm');
     const familyCodeInput = document.getElementById('familyCodeInput');
@@ -480,12 +710,91 @@
     const addForm = document.getElementById('addForm');
     const itemNameInput = document.getElementById('itemName');
     const itemQtyInput = document.getElementById('itemQty');
+    const categoryRow = document.getElementById('categoryRow');
+    const itemCategorySelect = document.getElementById('itemCategory');
+    const mainTools = document.getElementById('mainTools');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const categoryFilters = document.getElementById('categoryFilters');
     const addBtn = document.getElementById('addBtn');
     const listSummary = document.getElementById('listSummary');
     const refreshBtn = document.getElementById('refreshBtn');
     const itemList = document.getElementById('itemList');
     const emptyState = document.getElementById('emptyState');
     const tabButtons = document.querySelectorAll('.tab-btn');
+
+    function loadLocalCategoryMap() {
+        try {
+            const raw = localStorage.getItem(LOCAL_CATEGORIES_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function persistLocalCategoryMap() {
+        try {
+            localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(localCategoryMap));
+        } catch (err) {
+            console.warn('Could not save local categories:', err);
+        }
+    }
+
+    function saveLocalCategory(id, category) {
+        if (id == null) return;
+        localCategoryMap[String(id)] = normalizeCategory(category);
+        persistLocalCategoryMap();
+    }
+
+    function removeLocalCategory(id) {
+        if (id == null) return;
+        const key = String(id);
+        if (key in localCategoryMap) {
+            delete localCategoryMap[key];
+            persistLocalCategoryMap();
+        }
+    }
+
+    function normalizeCategory(value) {
+        return CATEGORY_VALUES.includes(value) ? value : DEFAULT_CATEGORY;
+    }
+
+    function getItemCategory(item) {
+        if (item && CATEGORY_VALUES.includes(item.category)) {
+            return item.category;
+        }
+        if (item && item.id != null) {
+            const localCat = localCategoryMap[String(item.id)];
+            if (CATEGORY_VALUES.includes(localCat)) {
+                return localCat;
+            }
+        }
+        return DEFAULT_CATEGORY;
+    }
+
+    function isMissingCategoryColumnError(error) {
+        if (!error) return false;
+        const msg = String(error.message || '').toLowerCase();
+        const details = String(error.details || '').toLowerCase();
+        const code = String(error.code || '');
+        return (code === 'PGRST204' || code === '42703' || msg.includes('schema cache') || msg.includes('column'))
+            && (msg.includes('category') || details.includes('category'));
+    }
+
+    function showInfo(message) {
+        infoBox.textContent = message;
+        infoBox.classList.remove('hidden');
+    }
+
+    function clearInfo() {
+        infoBox.textContent = '';
+        infoBox.classList.add('hidden');
+    }
+
+    function showLocalCategoryNotice() {
+        showInfo('הקטגוריות נשמרות כרגע מקומית בדפדפן זה. לסנכרון קטגוריות בין מכשירים, הוסף עמודת category לטבלת shopping_items ב-Supabase.');
+    }
 
     function getSavedListType() {
         const saved = localStorage.getItem('active_list_type');
@@ -524,7 +833,10 @@
             btn.setAttribute('aria-selected', String(isActive));
         });
 
+        const isMain = listType === 'main';
         dontBuyBanner.classList.toggle('hidden', listType !== 'dont_buy');
+        categoryRow.classList.toggle('hidden', !isMain);
+        mainTools.classList.toggle('hidden', !isMain);
 
         const meta = LIST_META[listType];
         itemNameInput.placeholder = meta.placeholder;
@@ -549,65 +861,251 @@
         });
     }
 
-    function renderCurrentList() {
-        itemList.innerHTML = '';
+    function sortItems(items) {
+        return [...items].sort((a, b) => {
+            if (!!a.checked !== !!b.checked) return a.checked ? 1 : -1;
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+        });
+    }
 
-        const items = allItems
-            .filter(item => normalizeItemType(item) === activeListType)
-            .sort((a, b) => {
-                if (!!a.checked !== !!b.checked) return a.checked ? 1 : -1;
-                return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-            });
+    function buildItemRow(item, showCategorySelector) {
+        const li = document.createElement('li');
+        li.className = 'item-row' + (item.checked ? ' checked' : '');
 
-        const uncheckedCount = items.filter(i => !i.checked).length;
-        const checkedCount = items.length - uncheckedCount;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = !!item.checked;
+        checkbox.addEventListener('change', () => toggleItem(item.id, item.checked));
 
-        if (items.length === 0) {
-            listSummary.textContent = '';
-            emptyState.textContent = LIST_META[activeListType].emptyText;
-            emptyState.classList.remove('hidden');
-            return;
-        }
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'item-info';
 
-        emptyState.classList.add('hidden');
-        listSummary.textContent = checkedCount > 0
-            ? `${uncheckedCount} פתוחים · ${checkedCount} סומנו`
-            : `${uncheckedCount} פריטים ברשימה`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'item-name';
+        nameSpan.textContent = item.name;
+        infoDiv.appendChild(nameSpan);
 
-        items.forEach(item => {
-            const li = document.createElement('li');
-            li.className = 'item-row' + (item.checked ? ' checked' : '');
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.checked = !!item.checked;
-            checkbox.addEventListener('change', () => toggleItem(item.id, item.checked));
-
-            const infoDiv = document.createElement('div');
-            infoDiv.className = 'item-info';
-
-            const nameSpan = document.createElement('span');
-            nameSpan.className = 'item-name';
-            nameSpan.textContent = item.name;
-            infoDiv.appendChild(nameSpan);
+        if (item.qty || showCategorySelector) {
+            const metaRow = document.createElement('div');
+            metaRow.className = 'item-meta-row';
 
             if (item.qty) {
                 const metaSpan = document.createElement('span');
                 metaSpan.className = 'item-meta';
                 metaSpan.textContent = 'כמות: ' + item.qty;
-                infoDiv.appendChild(metaSpan);
+                metaRow.appendChild(metaSpan);
             }
 
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'delete-btn';
-            delBtn.textContent = 'מחק';
-            delBtn.addEventListener('click', () => deleteItem(item.id));
+            if (showCategorySelector) {
+                const catSelect = document.createElement('select');
+                catSelect.className = 'item-category-select';
+                catSelect.setAttribute('aria-label', 'שנה קטגוריה עבור ' + item.name);
+                const currentCategory = getItemCategory(item);
 
-            li.appendChild(checkbox);
-            li.appendChild(infoDiv);
-            li.appendChild(delBtn);
-            itemList.appendChild(li);
+                CATEGORIES.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.value;
+                    opt.textContent = `${cat.icon} ${cat.value}`;
+                    if (cat.value === currentCategory) opt.selected = true;
+                    catSelect.appendChild(opt);
+                });
+
+                catSelect.addEventListener('change', () => {
+                    updateItemCategory(item.id, catSelect.value);
+                });
+                metaRow.appendChild(catSelect);
+            }
+
+            infoDiv.appendChild(metaRow);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = 'מחק';
+        delBtn.addEventListener('click', () => deleteItem(item.id));
+
+        li.appendChild(checkbox);
+        li.appendChild(infoDiv);
+        li.appendChild(delBtn);
+        return li;
+    }
+
+    function renderCategoryFilters(mainItems) {
+        categoryFilters.innerHTML = '';
+
+        if (mainItems.length === 0) {
+            activeCategoryFilter = 'all';
+            categoryFilters.classList.add('hidden');
+            return;
+        }
+
+        const countsByCategory = {};
+        mainItems.forEach(item => {
+            const cat = getItemCategory(item);
+            countsByCategory[cat] = (countsByCategory[cat] || 0) + 1;
+        });
+
+        const presentCategories = CATEGORIES.filter(cat => countsByCategory[cat.value] > 0);
+
+        if (activeCategoryFilter !== 'all' && !countsByCategory[activeCategoryFilter]) {
+            activeCategoryFilter = 'all';
+        }
+
+        if (presentCategories.length <= 1) {
+            categoryFilters.classList.add('hidden');
+            return;
+        }
+
+        categoryFilters.classList.remove('hidden');
+
+        const allChip = document.createElement('button');
+        allChip.type = 'button';
+        allChip.className = 'filter-chip' + (activeCategoryFilter === 'all' ? ' active' : '');
+        allChip.textContent = `הכל (${mainItems.length})`;
+        allChip.addEventListener('click', () => {
+            activeCategoryFilter = 'all';
+            renderCurrentList();
+        });
+        categoryFilters.appendChild(allChip);
+
+        presentCategories.forEach(cat => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'filter-chip' + (activeCategoryFilter === cat.value ? ' active' : '');
+            chip.textContent = `${cat.icon} ${cat.value} (${countsByCategory[cat.value]})`;
+            chip.addEventListener('click', () => {
+                activeCategoryFilter = activeCategoryFilter === cat.value ? 'all' : cat.value;
+                renderCurrentList();
+            });
+            categoryFilters.appendChild(chip);
+        });
+    }
+
+    function clearMainFilters() {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        activeCategoryFilter = 'all';
+        renderCurrentList();
+    }
+
+    function renderCurrentList() {
+        itemList.innerHTML = '';
+        emptyState.innerHTML = '';
+
+        const listItems = allItems.filter(item => normalizeItemType(item) === activeListType);
+
+        if (activeListType !== 'main') {
+            const items = sortItems(listItems);
+            const uncheckedCount = items.filter(i => !i.checked).length;
+            const checkedCount = items.length - uncheckedCount;
+
+            if (items.length === 0) {
+                listSummary.textContent = '';
+                emptyState.textContent = LIST_META[activeListType].emptyText;
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            listSummary.textContent = checkedCount > 0
+                ? `${uncheckedCount} פתוחים · ${checkedCount} סומנו`
+                : `${uncheckedCount} פריטים ברשימה`;
+
+            const ul = document.createElement('ul');
+            ul.className = 'item-list';
+            items.forEach(item => ul.appendChild(buildItemRow(item, false)));
+            itemList.appendChild(ul);
+            return;
+        }
+
+        // רשימת הקניות הראשית: חיפוש + חלוקה לקטגוריות
+        renderCategoryFilters(listItems);
+
+        if (listItems.length === 0) {
+            listSummary.textContent = '';
+            emptyState.textContent = LIST_META.main.emptyText;
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        const normalizedQuery = searchQuery.trim().toLowerCase();
+        const isFiltered = normalizedQuery.length > 0 || activeCategoryFilter !== 'all';
+
+        const filteredItems = listItems.filter(item => {
+            const itemCat = getItemCategory(item);
+            if (activeCategoryFilter !== 'all' && itemCat !== activeCategoryFilter) {
+                return false;
+            }
+            if (!normalizedQuery) return true;
+
+            const haystack = `${item.name || ''} ${item.qty || ''} ${itemCat}`.toLowerCase();
+            return haystack.includes(normalizedQuery);
+        });
+
+        if (filteredItems.length === 0) {
+            listSummary.textContent = `0 מתוך ${listItems.length} פריטים`;
+            const msg = document.createElement('div');
+            msg.textContent = 'לא נמצאו מוצרים התואמים לחיפוש.';
+            emptyState.appendChild(msg);
+
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'empty-action-btn';
+            resetBtn.textContent = 'נקה חיפוש וסינון';
+            resetBtn.addEventListener('click', clearMainFilters);
+            emptyState.appendChild(resetBtn);
+
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        const uncheckedCount = filteredItems.filter(i => !i.checked).length;
+        const checkedCount = filteredItems.length - uncheckedCount;
+        if (isFiltered) {
+            listSummary.textContent = `מוצגים ${filteredItems.length} מתוך ${listItems.length} פריטים`;
+        } else {
+            listSummary.textContent = checkedCount > 0
+                ? `${uncheckedCount} פתוחים · ${checkedCount} סומנו`
+                : `${uncheckedCount} פריטים ברשימה`;
+        }
+
+        CATEGORIES.forEach(cat => {
+            const catItems = sortItems(
+                filteredItems.filter(item => getItemCategory(item) === cat.value)
+            );
+            if (catItems.length === 0) return;
+
+            const section = document.createElement('section');
+            section.className = 'category-group';
+
+            const header = document.createElement('div');
+            header.className = 'category-header';
+
+            const title = document.createElement('span');
+            title.className = 'category-title';
+            title.textContent = `${cat.icon} ${cat.value}`;
+
+            const catUnchecked = catItems.filter(i => !i.checked).length;
+            const countBadge = document.createElement('span');
+            countBadge.className = 'category-count';
+            countBadge.textContent = catUnchecked === catItems.length
+                ? String(catItems.length)
+                : `${catUnchecked}/${catItems.length}`;
+
+            header.appendChild(title);
+            header.appendChild(countBadge);
+            section.appendChild(header);
+
+            const ul = document.createElement('ul');
+            ul.className = 'item-list';
+            catItems.forEach(item => ul.appendChild(buildItemRow(item, true)));
+            section.appendChild(ul);
+
+            itemList.appendChild(section);
         });
     }
 
@@ -674,6 +1172,11 @@
 
         familyCodeInput.value = '';
         clearError();
+        clearInfo();
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        activeCategoryFilter = 'all';
         listSection.classList.add('hidden');
         logoutBtn.classList.add('hidden');
         authSection.classList.remove('hidden');
@@ -699,6 +1202,10 @@
 
             clearError();
             allItems = Array.isArray(data) ? data : [];
+            if (allItems.length > 0 && Object.prototype.hasOwnProperty.call(allItems[0], 'category')) {
+                supportsDbCategory = true;
+                clearInfo();
+            }
             updateTabCounts();
             renderCurrentList();
         } catch (err) {
@@ -715,19 +1222,43 @@
         const qty = itemQtyInput.value.trim();
         if (!name || !sb) return;
 
+        const isMain = activeListType === 'main';
+        const selectedCategory = isMain ? normalizeCategory(itemCategorySelect.value) : null;
+
         addBtn.disabled = true;
         try {
-            const { data, error } = await sb
+            const payload = {
+                list_code: familyCode,
+                list_type: activeListType,
+                name,
+                qty,
+                checked: false
+            };
+
+            if (isMain && supportsDbCategory) {
+                payload.category = selectedCategory;
+            }
+
+            let { data, error } = await sb
                 .from('shopping_items')
-                .insert([{
-                    list_code: familyCode,
-                    list_type: activeListType,
-                    name,
-                    qty,
-                    checked: false
-                }])
+                .insert([payload])
                 .select()
                 .single();
+
+            if (error && isMain && supportsDbCategory && isMissingCategoryColumnError(error)) {
+                supportsDbCategory = false;
+                delete payload.category;
+                const retry = await sb
+                    .from('shopping_items')
+                    .insert([payload])
+                    .select()
+                    .single();
+                data = retry.data;
+                error = retry.error;
+                if (!error) {
+                    showLocalCategoryNotice();
+                }
+            }
 
             if (error) {
                 console.error('Error adding item:', error);
@@ -740,7 +1271,17 @@
             itemQtyInput.value = '';
             itemNameInput.focus();
 
+            if (isMain && activeCategoryFilter !== 'all' && activeCategoryFilter !== selectedCategory) {
+                activeCategoryFilter = 'all';
+            }
+
             if (data) {
+                if (isMain) {
+                    saveLocalCategory(data.id, selectedCategory);
+                    if (!Object.prototype.hasOwnProperty.call(data, 'category')) {
+                        data.category = selectedCategory;
+                    }
+                }
                 allItems = [data, ...allItems.filter(item => item.id !== data.id)];
                 updateTabCounts();
                 renderCurrentList();
@@ -752,6 +1293,53 @@
             showError('שגיאה לא צפויה בהוספת הפריט.');
         } finally {
             addBtn.disabled = false;
+        }
+    }
+
+    async function updateItemCategory(id, newCategory) {
+        if (!sb) return;
+        const normalized = normalizeCategory(newCategory);
+        saveLocalCategory(id, normalized);
+
+        allItems = allItems.map(item =>
+            item.id === id ? { ...item, category: normalized } : item
+        );
+        renderCurrentList();
+
+        if (!supportsDbCategory) {
+            showLocalCategoryNotice();
+            return;
+        }
+
+        try {
+            const { data, error } = await sb
+                .from('shopping_items')
+                .update({ category: normalized })
+                .eq('id', id)
+                .eq('list_code', familyCode)
+                .select()
+                .single();
+
+            if (error) {
+                if (isMissingCategoryColumnError(error)) {
+                    supportsDbCategory = false;
+                    showLocalCategoryNotice();
+                    return;
+                }
+                console.error('Error updating category:', error);
+                showError('שגיאה בעדכון קטגוריה: ' + error.message);
+                await loadItems();
+                return;
+            }
+
+            clearError();
+            if (data) {
+                allItems = allItems.map(item => item.id === id ? data : item);
+                renderCurrentList();
+            }
+        } catch (err) {
+            console.error('Unexpected error updating category:', err);
+            showError('שגיאה לא צפויה בעדכון הקטגוריה.');
         }
     }
 
@@ -803,6 +1391,7 @@
             }
 
             clearError();
+            removeLocalCategory(id);
             allItems = allItems.filter(item => item.id !== id);
             updateTabCounts();
             renderCurrentList();
@@ -868,6 +1457,29 @@
     addForm.addEventListener('submit', addItem);
     logoutBtn.addEventListener('click', logout);
     refreshBtn.addEventListener('click', () => loadItems());
+
+    searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        renderCurrentList();
+    });
+
+    searchInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && searchQuery.length > 0) {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCurrentList();
+        }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        searchInput.focus();
+        renderCurrentList();
+    });
 
     tabButtons.forEach(btn => {
         btn.addEventListener('click', () => switchList(btn.dataset.type));
